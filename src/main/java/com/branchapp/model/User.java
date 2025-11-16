@@ -1,19 +1,14 @@
 package com.branchapp.model;
 
-import lombok.Data;
-
 import java.util.List;
 
-@Data
-public class User {
-
-    private String user_name;
-    private String display_name;
-    private String avatar;
-    private String geo_location;
-    private String email;
-    public String url;
-    public String created_at;
-    public List<Repo> repos;
-
-}
+public record User(
+        String user_name,
+        String display_name,
+        String avatar,
+        String geo_location,
+        String email,
+        String url,
+        String created_at,
+        List<Repo> repos
+){}
