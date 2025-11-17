@@ -2,9 +2,8 @@ package com.branchapp.service;
 
 import com.branchapp.model.Repo;
 import com.branchapp.model.User;
-import com.branchapp.service.github.domain.GithubRepo;
-import com.branchapp.service.github.domain.GithubUser;
-import com.branchapp.service.github.service.GithubApiClient;
+import com.branchapp.model.GithubRepo;
+import com.branchapp.model.GithubUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,10 +15,10 @@ import java.util.List;
 @Service
 public class UserService {
 
-    private final GithubApiClient githubApiClient;
+    private final GithubApiService githubApiClient;
 
     @Autowired
-    public UserService(final GithubApiClient githubApiClient) {
+    public UserService(final GithubApiService githubApiClient) {
         this.githubApiClient = githubApiClient;
     }
 
@@ -29,20 +28,19 @@ public class UserService {
         final List<GithubRepo> githubRepos = githubApiClient.getRepos(username);
         final List<Repo> repos = new ArrayList<>();
         githubRepos.forEach(repo -> {
-            repos.add(new Repo(repo.getName(), repo.getUrl()));
+            repos.add(new Repo(repo.name(), repo.url()));
         });
 
-        final User user = new User();
-        user.setUser_name(githubUser.getName());
-        user.setDisplay_name(githubUser.getName());
-        user.setAvatar(githubUser.getAvatar_url());
-        user.setGeo_location(githubUser.getLocation());
-        user.setEmail(githubUser.getEmail());
-        user.setUrl(githubUser.getUrl());
-        user.setCreated_at(githubUser.getCreated_at());
-        user.setRepos(repos);
-
-        return user;
+        return new User(
+                githubUser.login(),
+                githubUser.name(),
+                githubUser.avatar_url(),
+                githubUser.location(),
+                githubUser.email(),
+                githubUser.url(),
+                githubUser.created_at(),
+                repos
+        );
     }
 
 }
