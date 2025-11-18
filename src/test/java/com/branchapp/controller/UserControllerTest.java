@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 
@@ -39,7 +40,7 @@ public class UserControllerTest {
      */
 
     @Test
-    public void should_call_user_service() {
+    public void should_call_user_service() throws Exception {
 
         // setup
         final String testUserName = "testuser";
@@ -57,7 +58,7 @@ public class UserControllerTest {
         when(userService.getUser(anyString())).thenReturn(expected);
 
         // run test
-        final User actual = userController.getUser(testUserName);
+        final User actual = userController.getUser(testUserName).getBody();
 
         // verify
         verify(userService).getUser(testUserName);

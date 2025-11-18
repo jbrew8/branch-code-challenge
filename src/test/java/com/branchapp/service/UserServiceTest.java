@@ -10,10 +10,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,7 +38,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void should_get_user() {
+    public void should_get_user() throws Exception {
 
         // setup
         final String userName = "testuser";
@@ -45,7 +49,7 @@ public class UserServiceTest {
         when(githubApiClient.getRepos(userName)).thenReturn(Collections.singletonList(expectedRepo));
 
         // run test
-        final User actualUser =  userService.getUser(userName);
+        final User actualUser = userService.getUser(userName);
 
         // verify
         verify(githubApiClient).getUser(userName);
@@ -65,5 +69,52 @@ public class UserServiceTest {
 
     }
 
+
+    @Test
+    public void should_throw_runtime_exception() {
+
+        // setup
+        final String user = "testuser";
+        final String errorMessage = "something went wrong!";
+        final RuntimeException expectedException = new RuntimeException(errorMessage);
+        when(githubApiClient.getUser(user)).thenThrow(expectedException);
+
+        // test
+        try {
+            userService.getUser(user);
+            fail("Expected exception to be thrown");
+        } catch (Exception e) {
+            // exception expected, test passes
+            assertEquals(expectedException, e);
+        }
+
+    }
+
+    @Test
+    public void should_throw_response_status_exception() throws Exception {
+        // setup
+        final String user = "testuser";
+        final String errorMessage = "testuser not found";
+        final HttpClientErrorException clientException = new HttpClientErrorException(
+                HttpStatusCode.valueOf(404),
+                errorMessage
+        );
+        when(githubApiClient.getUser(user)).thenThrow(clientException);
+
+        // test
+        try {
+            userService.getUser(user);
+            fail("Expected exception to be thrown");
+        } catch (ResponseStatusException actual) {
+            // exception expected, test passes
+            final ResponseStatusException expected = new ResponseStatusException(
+                    actual.getStatusCode(),
+                    actual.getReason()
+            );
+            assertEquals(expected.getStatusCode(), actual.getStatusCode());
+            assertEquals(expected.getReason(), actual.getReason());
+        }
+
+    }
 
 }

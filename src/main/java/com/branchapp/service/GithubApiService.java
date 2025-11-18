@@ -33,6 +33,7 @@ public class GithubApiService {
 
     @Cacheable(value = "githubUser", key = "#username" )
     public GithubUser getUser(String username) {
+        log.info("calling github API for info on user {}", username);
         final String url = this.usersUrl + "/" + username;
         final GithubUser user =  restClient
                 .get()
@@ -42,12 +43,12 @@ public class GithubApiService {
 
         return user;
 
-
     }
 
     @Cacheable(value = "githubRepo", key = "#username")
     public List<GithubRepo> getRepos(String username) {
 
+        log.info("calling github API for repos owned by user {}", username);
         final String repoUrl = usersUrl + "/" + username + "/repos";
         final ParameterizedTypeReference<List<GithubRepo>> repoListResponseType = new ParameterizedTypeReference<List<GithubRepo>>() {};
 

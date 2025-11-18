@@ -6,7 +6,11 @@ import com.branchapp.model.GithubRepo;
 import com.branchapp.model.GithubUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,16 +26,28 @@ public class UserService {
         this.githubApiClient = githubApiClient;
     }
 
-    public User getUser(final String username) {
+    public User getUser(final String username) throws Exception {
 
-        final GithubUser githubUser = githubApiClient.getUser(username);
-        final List<GithubRepo> githubRepos = githubApiClient.getRepos(username);
+        final GithubUser githubUser;
+        final List<GithubRepo> githubRepos;
+
+        try {
+            githubUser = githubApiClient.getUser(username);
+            githubRepos = githubApiClient.getRepos(username);
+        } catch (HttpClientErrorException e) {
+            log.error("Error calling github API for info on user {}", username, e);
+            throw new ResponseStatusException(e.getStatusCode(), "Error fetching data for user " + username);
+        } catch (RuntimeException e) {
+            log.error("Error fetching user {}", username, e);
+            throw e;
+        }
+
         final List<Repo> repos = new ArrayList<>();
         githubRepos.forEach(repo -> {
             repos.add(new Repo(repo.name(), repo.url()));
         });
 
-        return new User(
+        final User user = new User(
                 githubUser.login(),
                 githubUser.name(),
                 githubUser.avatar_url(),
@@ -41,6 +57,9 @@ public class UserService {
                 githubUser.created_at(),
                 repos
         );
+        log.info("Data fetched for user {} {}:", username, user.toString());
+
+        return user;
     }
 
 }
