@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.branchapp</groupId>
     <artifactId>code-challenge</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>code-challenge</name>
     <description>Coding challenge for senior developer job application</description>
     <url/>
