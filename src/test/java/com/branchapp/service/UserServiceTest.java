@@ -39,7 +39,7 @@ public class UserServiceTest {
         // setup
         final String userName = "testuser";
         final GithubUser expectedUser = modelHelper.getTestUser(userName);
-        final GithubRepo expectedRepo = modelHelper.getTestRepo(userName);
+        final GithubRepo expectedRepo = modelHelper.getTestRepo(userName, userName);
 
         when(githubApiClient.getUser(userName)).thenReturn(expectedUser);
         when(githubApiClient.getRepos(userName)).thenReturn(Collections.singletonList(expectedRepo));

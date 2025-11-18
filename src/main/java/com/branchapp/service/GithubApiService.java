@@ -5,6 +5,7 @@ import com.branchapp.model.GithubUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -30,6 +31,7 @@ public class GithubApiService {
         this.restClient = restClient;
     }
 
+    @Cacheable(value = "githubUser", key = "#username" )
     public GithubUser getUser(String username) {
         final String url = this.usersUrl + "/" + username;
         final GithubUser user =  restClient
@@ -43,13 +45,15 @@ public class GithubApiService {
 
     }
 
+    @Cacheable(value = "githubRepo", key = "#username")
     public List<GithubRepo> getRepos(String username) {
 
+        final String repoUrl = usersUrl + "/" + username + "/repos";
         final ParameterizedTypeReference<List<GithubRepo>> repoListResponseType = new ParameterizedTypeReference<List<GithubRepo>>() {};
 
         final List<GithubRepo> repoList = restClient
                 .get()
-                .uri(usersUrl + "/" + username + "/repos")
+                .uri(repoUrl)
                 .retrieve()
                 .body(repoListResponseType);
 

@@ -21,10 +21,10 @@ public class ModelHelper {
 
     }
 
-    public GithubRepo getTestRepo(final String username) {
+    public GithubRepo getTestRepo(final String username, final String repoName) {
         return new GithubRepo(
                 username,
-                "https://api.github.com/repos/" + username +"/some-repo"
+                "https://api.github.com/repos/" + username +"/" + repoName
         );
     }
 
